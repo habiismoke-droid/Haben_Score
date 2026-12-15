@@ -14,6 +14,10 @@ const NEWS_RSS = 'https://feeds.bbci.co.uk/sport/football/rss.xml';
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
+// --------------------------------------------------
+// CACHE
+// --------------------------------------------------
+
 const cache = new Map();
 
 async function cached(key, ttl, callback) {
@@ -32,6 +36,10 @@ async function cached(key, ttl, callback) {
 
     return data;
 }
+
+// --------------------------------------------------
+// API REQUEST HELPERS
+// --------------------------------------------------
 
 async function requestJSON(url, headers = {}) {
     const response = await fetch(url, {
@@ -69,6 +77,10 @@ function handleError(res, error) {
     });
 }
 
+// --------------------------------------------------
+// HELPER FUNCTIONS
+// --------------------------------------------------
+
 function normalize(value) {
     return String(value || '')
         .trim()
@@ -77,7 +89,9 @@ function normalize(value) {
 }
 
 function countryFlag(code) {
-    if (!code || !/^[A-Z]{2}$/.test(code)) return '';
+    if (!code || !/^[A-Z]{2}$/.test(code)) {
+        return '';
+    }
 
     return String.fromCodePoint(
         ...[...code].map(char => 127397 + char.charCodeAt(0))
@@ -86,7 +100,7 @@ function countryFlag(code) {
 
 function cleanText(value = '') {
     return String(value)
-        .replace(/<!\[CDATA\[(.*?)\]\]>/gs, '$1')
+        .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
         .replace(/<[^>]*>/g, '')
         .replace(/&amp;/g, '&')
         .replace(/&lt;/g, '<')
@@ -97,7 +111,7 @@ function cleanText(value = '') {
 }
 
 // --------------------------------------------------
-// HEALTH
+// HEALTH CHECK
 // --------------------------------------------------
 
 app.get('/api/health', (req, res) => {
@@ -105,7 +119,7 @@ app.get('/api/health', (req, res) => {
         ok: true,
         configured: Boolean(TOKEN),
         worldwideData: true,
-        version: '3.1'
+        version: '3.2'
     });
 });
 
@@ -123,11 +137,13 @@ app.get('/api/competitions', async (req, res) => {
             id: c.id,
             code: c.code,
             name: c.name,
+
             area: {
                 name: c.area?.name || '',
                 code: c.area?.code || '',
                 flag: c.area?.flag || ''
             },
+
             areaName: c.area?.name || '',
             emblem: c.emblem || '',
             type: c.type || ''
@@ -137,6 +153,7 @@ app.get('/api/competitions', async (req, res) => {
             total: competitions.length,
             competitions
         });
+
     } catch (error) {
         handleError(res, error);
     }
@@ -144,7 +161,7 @@ app.get('/api/competitions', async (req, res) => {
 
 // --------------------------------------------------
 // WORLD COUNTRIES
-// Merge TheSportsDB and Football-Data.org areas
+// MERGE THESPORTSDB + FOOTBALL-DATA.ORG
 // --------------------------------------------------
 
 app.get('/api/world/countries', async (req, res) => {
@@ -153,24 +170,31 @@ app.get('/api/world/countries', async (req, res) => {
             cached('sports-countries', 86400000, () =>
                 sportsData('all_countries.php')
             ),
+
             TOKEN
                 ? cached('football-areas', 86400000, () =>
                     footballData('/areas')
                 )
-                : Promise.reject(new Error('Football-Data token unavailable'))
+                : Promise.reject(
+                    new Error('Football-Data token unavailable')
+                )
         ]);
 
         const countries = new Map();
         const sources = [];
 
-        // TheSportsDB countries
+        // THESPORTSDB COUNTRIES
+
         if (results[0].status === 'fulfilled') {
             const list = results[0].value.countries || [];
 
             for (const item of list) {
                 const name = typeof item === 'string'
                     ? item
-                    : item.name_en || item.name || item.strCountry || '';
+                    : item.name_en ||
+                      item.name ||
+                      item.strCountry ||
+                      '';
 
                 if (!name) continue;
 
@@ -187,17 +211,22 @@ app.get('/api/world/countries', async (req, res) => {
             sources.push('TheSportsDB');
         }
 
-        // Football-Data.org country areas
+        // FOOTBALL-DATA.ORG COUNTRIES
+
         if (results[1].status === 'fulfilled') {
             const areas = results[1].value.areas || [];
 
             for (const area of areas) {
-                const code = String(area.countryCode || '').toUpperCase();
+                const code = String(
+                    area.countryCode || ''
+                ).toUpperCase();
 
-                // Exclude continents and other non-country areas.
-                if (!code || !/^[A-Z]{2}$/.test(code)) continue;
+                if (!code || !/^[A-Z]{2}$/.test(code)) {
+                    continue;
+                }
 
                 const name = area.name || '';
+
                 if (!name) continue;
 
                 const key = normalize(name);
@@ -207,6 +236,7 @@ app.get('/api/world/countries', async (req, res) => {
                     name,
                     code,
                     flag: area.flag || countryFlag(code),
+
                     source: existing
                         ? 'TheSportsDB + Football-Data.org'
                         : 'Football-Data.org'
@@ -223,8 +253,11 @@ app.get('/api/world/countries', async (req, res) => {
             total: list.length,
             countries: list,
             sources,
-            partial: results.some(r => r.status === 'rejected')
+            partial: results.some(
+                result => result.status === 'rejected'
+            )
         });
+
     } catch (error) {
         handleError(res, error);
     }
@@ -232,12 +265,14 @@ app.get('/api/world/countries', async (req, res) => {
 
 // --------------------------------------------------
 // WORLD LEAGUES
-// Merge TheSportsDB leagues and available competitions
+// MERGE THESPORTSDB + FOOTBALL-DATA.ORG
 // --------------------------------------------------
 
 app.get('/api/world/leagues', async (req, res) => {
     try {
-        const country = String(req.query.country || '').trim();
+        const country = String(
+            req.query.country || ''
+        ).trim();
 
         if (!country) {
             return res.status(400).json({
@@ -246,11 +281,14 @@ app.get('/api/world/leagues', async (req, res) => {
         }
 
         const results = await Promise.allSettled([
-            cached(`sports-leagues-${normalize(country)}`, 86400000, () =>
-                sportsData(
+            cached(
+                `sports-leagues-${normalize(country)}`,
+                86400000,
+                () => sportsData(
                     `search_all_leagues.php?c=${encodeURIComponent(country)}&s=Soccer`
                 )
             ),
+
             cached('competitions', 3600000, () =>
                 footballData('/competitions')
             )
@@ -259,11 +297,14 @@ app.get('/api/world/leagues', async (req, res) => {
         const leagues = new Map();
         const sources = [];
 
+        // THESPORTSDB LEAGUES
+
         if (results[0].status === 'fulfilled') {
             const list = results[0].value.countries || [];
 
             for (const league of list) {
                 const name = league.strLeague || '';
+
                 if (!name) continue;
 
                 const key = normalize(name);
@@ -283,6 +324,8 @@ app.get('/api/world/leagues', async (req, res) => {
             sources.push('TheSportsDB');
         }
 
+        // FOOTBALL-DATA.ORG LEAGUES
+
         if (results[1].status === 'fulfilled') {
             const list = results[1].value.competitions || [];
 
@@ -293,9 +336,12 @@ app.get('/api/world/leagues', async (req, res) => {
                 if (
                     normalize(areaName) !== normalize(country) &&
                     normalize(areaCode) !== normalize(country)
-                ) continue;
+                ) {
+                    continue;
+                }
 
                 const name = competition.name || '';
+
                 if (!name) continue;
 
                 const key = normalize(name);
@@ -311,6 +357,7 @@ app.get('/api/world/leagues', async (req, res) => {
                     logo: competition.emblem || '',
                     alternate: '',
                     type: competition.type || '',
+
                     source: existing
                         ? 'TheSportsDB + Football-Data.org'
                         : 'Football-Data.org'
@@ -328,8 +375,11 @@ app.get('/api/world/leagues', async (req, res) => {
             total: list.length,
             leagues: list,
             sources,
-            partial: results.some(r => r.status === 'rejected')
+            partial: results.some(
+                result => result.status === 'rejected'
+            )
         });
+
     } catch (error) {
         handleError(res, error);
     }
@@ -341,7 +391,9 @@ app.get('/api/world/leagues', async (req, res) => {
 
 app.get('/api/world/teams', async (req, res) => {
     try {
-        const name = String(req.query.name || '').trim();
+        const name = String(
+            req.query.name || ''
+        ).trim();
 
         if (!name) {
             return res.status(400).json({
@@ -352,7 +404,9 @@ app.get('/api/world/teams', async (req, res) => {
         const data = await cached(
             `teams-${normalize(name)}`,
             3600000,
-            () => sportsData(`searchteams.php?t=${encodeURIComponent(name)}`)
+            () => sportsData(
+                `searchteams.php?t=${encodeURIComponent(name)}`
+            )
         );
 
         const teams = (data.teams || []).map(t => ({
@@ -371,6 +425,7 @@ app.get('/api/world/teams', async (req, res) => {
             total: teams.length,
             teams
         });
+
     } catch (error) {
         handleError(res, error);
     }
@@ -387,7 +442,9 @@ app.get('/api/world/team/:id', async (req, res) => {
         const data = await cached(
             `world-team-${id}`,
             3600000,
-            () => sportsData(`lookupteam.php?id=${encodeURIComponent(id)}`)
+            () => sportsData(
+                `lookupteam.php?id=${encodeURIComponent(id)}`
+            )
         );
 
         const t = data.teams?.[0];
@@ -416,7 +473,8 @@ app.get('/api/world/team/:id', async (req, res) => {
             instagram: t.strInstagram || '',
             coach: t.strManager || '',
 
-            // Compatibility aliases
+            // FRONTEND COMPATIBILITY
+
             strTeam: t.strTeam,
             strBadge: t.strBadge || '',
             strCountry: t.strCountry || '',
@@ -425,6 +483,7 @@ app.get('/api/world/team/:id', async (req, res) => {
             strManager: t.strManager || '',
             strDescriptionEN: t.strDescriptionEN || ''
         });
+
     } catch (error) {
         handleError(res, error);
     }
@@ -441,7 +500,9 @@ app.get('/api/world/team/:id/players', async (req, res) => {
         const data = await cached(
             `world-players-${id}`,
             3600000,
-            () => sportsData(`lookup_all_players.php?id=${encodeURIComponent(id)}`)
+            () => sportsData(
+                `lookup_all_players.php?id=${encodeURIComponent(id)}`
+            )
         );
 
         const players = (data.player || []).map(p => ({
@@ -463,54 +524,80 @@ app.get('/api/world/team/:id/players', async (req, res) => {
             total: players.length,
             players
         });
+
     } catch (error) {
         handleError(res, error);
     }
 });
 
 // --------------------------------------------------
-// FOOTBALL NEWS
+// FOOTBALL NEWS - BBC SPORT
 // --------------------------------------------------
 
 app.get('/api/news', async (req, res) => {
     try {
-        const news = await cached('football-news', 900000, async () => {
-            const response = await fetch(NEWS_RSS, {
-                signal: AbortSignal.timeout(15000)
-            });
+        const news = await cached(
+            'football-news',
+            900000,
+            async () => {
+                const response = await fetch(NEWS_RSS, {
+                    signal: AbortSignal.timeout(15000)
+                });
 
-            if (!response.ok) {
-                throw new Error(`News request failed: ${response.status}`);
-            }
-
-            const xml = await response.text();
-            const items = xml.match(/<item>[\s\S]*?<\/item>/g) || [];
-
-            return items.map(item => {
-                function getTag(tag) {
-                    const match = item.match(
-                        new RegExp(`<${tag}[^>]*>([\\\\s\\\\S]*?)<\\\\/${tag}>`, 'i')
+                if (!response.ok) {
+                    throw new Error(
+                        `News request failed: ${response.status}`
                     );
-
-                    return match ? cleanText(match[1]) : '';
                 }
 
-                return {
-                    title: getTag('title'),
-                    description: getTag('description'),
-                    link: getTag('link'),
-                    published: getTag('pubDate'),
-                    source: 'BBC Sport'
-                };
-            }).filter(item => item.title);
-        });
+                const xml = await response.text();
+
+                const items = xml.match(
+                    /<item\b[^>]*>[\s\S]*?<\/item>/gi
+                ) || [];
+
+                return items.map(item => {
+                    function getTag(tag) {
+                        const regex = new RegExp(
+                            `<${tag}\\b[^>]*>([\\s\\S]*?)<\\/${tag}>`,
+                            'i'
+                        );
+
+                        const match = item.match(regex);
+
+                        return match
+                            ? cleanText(match[1])
+                            : '';
+                    }
+
+                    return {
+                        title: getTag('title'),
+                        description: getTag('description'),
+                        link: getTag('link'),
+                        published: getTag('pubDate'),
+                        source: 'BBC Sport'
+                    };
+
+                }).filter(item => item.title && item.link);
+            }
+        );
 
         res.json({
+            success: true,
             total: news.length,
             news
         });
+
     } catch (error) {
-        handleError(res, error);
+        console.error('BBC News Error:', error.message);
+
+        res.status(502).json({
+            success: false,
+            error: 'Unable to load football news.',
+            details: error.message,
+            total: 0,
+            news: []
+        });
     }
 });
 
@@ -520,14 +607,17 @@ app.get('/api/news', async (req, res) => {
 
 app.get('/api/areas', async (req, res) => {
     try {
-        const data = await cached('football-areas', 86400000, () =>
-            footballData('/areas')
+        const data = await cached(
+            'football-areas',
+            86400000,
+            () => footballData('/areas')
         );
 
         res.json({
             total: (data.areas || []).length,
             areas: data.areas || []
         });
+
     } catch (error) {
         handleError(res, error);
     }
@@ -535,7 +625,6 @@ app.get('/api/areas', async (req, res) => {
 
 // --------------------------------------------------
 // MATCHES
-// Includes old and new frontend field formats
 // --------------------------------------------------
 
 app.get('/api/matches', async (req, res) => {
@@ -546,15 +635,28 @@ app.get('/api/matches', async (req, res) => {
 
         const params = new URLSearchParams();
 
-        if (dateFrom) params.set('dateFrom', dateFrom);
-        if (dateTo) params.set('dateTo', dateTo);
-        if (competition) params.set('competitions', competition);
+        if (dateFrom) {
+            params.set('dateFrom', dateFrom);
+        }
+
+        if (dateTo) {
+            params.set('dateTo', dateTo);
+        }
+
+        if (competition) {
+            params.set('competitions', competition);
+        }
 
         const query = params.toString();
-        const endpoint = `/matches${query ? `?${query}` : ''}`;
 
-        const data = await cached(`matches-${query}`, 60000, () =>
-            footballData(endpoint)
+        const endpoint = `/matches${
+            query ? `?${query}` : ''
+        }`;
+
+        const data = await cached(
+            `matches-${query}`,
+            60000,
+            () => footballData(endpoint)
         );
 
         const matches = (data.matches || []).map(m => {
@@ -584,9 +686,11 @@ app.get('/api/matches', async (req, res) => {
 
             return {
                 id: m.id,
+
                 competition: competitionInfo,
                 competitionName: competitionInfo.name,
                 code: competitionInfo.code,
+
                 utcDate: m.utcDate,
                 status: m.status,
                 minute: m.minute || null,
@@ -596,13 +700,17 @@ app.get('/api/matches', async (req, res) => {
                 awayTeam: away,
                 score,
 
-                // Backward-compatible fields
+                // BACKWARD COMPATIBILITY
+
                 home: home.name,
                 away: away.name,
+
                 homeScore: score.fullTime.home,
                 awayScore: score.fullTime.away,
+
                 homeTeamId: home.id,
                 awayTeamId: away.id,
+
                 homeCrest: home.crest,
                 awayCrest: away.crest
             };
@@ -612,27 +720,38 @@ app.get('/api/matches', async (req, res) => {
             total: matches.length,
             matches
         });
+
     } catch (error) {
         handleError(res, error);
     }
 });
 
 // --------------------------------------------------
-// STANDINGS
+// LEAGUE STANDINGS
 // --------------------------------------------------
 
 app.get('/api/standings/:code', async (req, res) => {
     try {
-        const code = String(req.params.code).toUpperCase();
+        const code = String(
+            req.params.code
+        ).toUpperCase();
 
-        const data = await cached(`standings-${code}`, 900000, () =>
-            footballData(`/competitions/${encodeURIComponent(code)}/standings`)
+        const data = await cached(
+            `standings-${code}`,
+            900000,
+            () => footballData(
+                `/competitions/${encodeURIComponent(code)}/standings`
+            )
         );
 
-        const originalTable = data.standings?.[0]?.table || [];
+        const originalTable =
+            data.standings?.find(s => s.type === 'TOTAL')?.table ||
+            data.standings?.[0]?.table ||
+            [];
 
         const table = originalTable.map(row => ({
             position: row.position,
+
             team: row.team?.name || '',
             teamId: row.team?.id,
             crest: row.team?.crest || '',
@@ -641,8 +760,10 @@ app.get('/api/standings/:code', async (req, res) => {
             playedGames: row.playedGames,
 
             won: row.won,
+
             draw: row.draw,
             drawn: row.draw,
+
             lost: row.lost,
 
             goalsFor: row.goalsFor,
@@ -654,11 +775,13 @@ app.get('/api/standings/:code', async (req, res) => {
         res.json({
             competition: data.competition,
             table,
+
             standings: [{
                 type: 'TOTAL',
                 table
             }]
         });
+
     } catch (error) {
         handleError(res, error);
     }
@@ -670,15 +793,20 @@ app.get('/api/standings/:code', async (req, res) => {
 
 app.get('/api/scorers/:code', async (req, res) => {
     try {
-        const code = String(req.params.code).toUpperCase();
+        const code = String(
+            req.params.code
+        ).toUpperCase();
 
-        const data = await cached(`scorers-${code}`, 900000, () =>
-            footballData(
+        const data = await cached(
+            `scorers-${code}`,
+            900000,
+            () => footballData(
                 `/competitions/${encodeURIComponent(code)}/scorers`
             )
         );
 
         res.json(data);
+
     } catch (error) {
         handleError(res, error);
     }
@@ -692,11 +820,16 @@ app.get('/api/teams/:id', async (req, res) => {
     try {
         const id = String(req.params.id);
 
-        const data = await cached(`team-${id}`, 3600000, () =>
-            footballData(`/teams/${encodeURIComponent(id)}`)
+        const data = await cached(
+            `team-${id}`,
+            3600000,
+            () => footballData(
+                `/teams/${encodeURIComponent(id)}`
+            )
         );
 
         res.json(data);
+
     } catch (error) {
         handleError(res, error);
     }
@@ -710,11 +843,23 @@ app.get('/api/match/:id', async (req, res) => {
     try {
         const id = String(req.params.id);
 
-        const data = await cached(`match-${id}`, 60000, () =>
-            footballData(`/matches/${encodeURIComponent(id)}`)
+        const data = await cached(
+            `match-${id}`,
+            60000,
+            () => footballData(
+                `/matches/${encodeURIComponent(id)}`
+            )
         );
 
-        const m = data.match || {};
+        // FOOTBALL-DATA.ORG RETURNS THE MATCH DIRECTLY
+
+        const m = data.match || data;
+
+        if (!m || !m.id) {
+            return res.status(404).json({
+                error: 'Match not found.'
+            });
+        }
 
         res.json({
             id: m.id,
@@ -726,10 +871,10 @@ app.get('/api/match/:id', async (req, res) => {
 
             homeTeam: {
                 id: m.homeTeam?.id,
-                name: m.homeTeam?.name,
-                crest: m.homeTeam?.crest,
-                formation: m.homeTeam?.formation,
-                coach: m.homeTeam?.coach,
+                name: m.homeTeam?.name || '',
+                crest: m.homeTeam?.crest || '',
+                formation: m.homeTeam?.formation || '',
+                coach: m.homeTeam?.coach || null,
                 lineup: m.homeTeam?.lineup || [],
                 bench: m.homeTeam?.bench || [],
                 statistics: m.homeTeam?.statistics || {}
@@ -737,10 +882,10 @@ app.get('/api/match/:id', async (req, res) => {
 
             awayTeam: {
                 id: m.awayTeam?.id,
-                name: m.awayTeam?.name,
-                crest: m.awayTeam?.crest,
-                formation: m.awayTeam?.formation,
-                coach: m.awayTeam?.coach,
+                name: m.awayTeam?.name || '',
+                crest: m.awayTeam?.crest || '',
+                formation: m.awayTeam?.formation || '',
+                coach: m.awayTeam?.coach || null,
                 lineup: m.awayTeam?.lineup || [],
                 bench: m.awayTeam?.bench || [],
                 statistics: m.awayTeam?.statistics || {}
@@ -752,6 +897,7 @@ app.get('/api/match/:id', async (req, res) => {
             substitutions: m.substitutions || [],
             referees: m.referees || []
         });
+
     } catch (error) {
         handleError(res, error);
     }
@@ -772,8 +918,10 @@ app.use('/api', (req, res) => {
 // FRONTEND
 // --------------------------------------------------
 
-app.get('*', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'index.html'));
+app.get(/.*/, (req, res) => {
+    res.sendFile(
+        path.join(__dirname, 'public', 'index.html')
+    );
 });
 
 // --------------------------------------------------
@@ -781,5 +929,7 @@ app.get('*', (req, res) => {
 // --------------------------------------------------
 
 app.listen(PORT, () => {
-    console.log(`HABENSCORE v3.1 running on port ${PORT}`);
+    console.log(
+        `HABENSCORE v3.2 running on port ${PORT}`
+    );
 });
