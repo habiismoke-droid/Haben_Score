@@ -30,11 +30,7 @@ body {
 }
 
 button,input,select {font:inherit}
-
-button {
-  cursor:pointer;
-  border:0;
-}
+button {cursor:pointer;border:0}
 
 .container {
   width:min(1200px,94%);
@@ -68,9 +64,7 @@ header {
   font-weight:bold;
 }
 
-.hero {
-  padding:35px 0 25px;
-}
+.hero {padding:35px 0 25px}
 
 .hero h1 {
   font-size:clamp(27px,5vw,42px);
@@ -119,15 +113,9 @@ header {
   margin-bottom:15px;
 }
 
-.section h2 {
-  font-size:20px;
-  margin:0;
-}
+.section h2 {font-size:20px;margin:0}
 
-.small {
-  color:var(--muted);
-  font-size:12px;
-}
+.small {color:var(--muted);font-size:12px}
 
 .grid {
   display:grid;
@@ -317,10 +305,7 @@ td:nth-child(2) {text-align:left}
   padding:17px;
 }
 
-.stat span {
-  color:var(--muted);
-  font-size:12px;
-}
+.stat span {color:var(--muted);font-size:12px}
 
 .stat strong {
   display:block;
@@ -414,6 +399,7 @@ footer {
       <h2>League Standings</h2>
       <span class="small" id="tableTitle">Select a competition</span>
     </div>
+
     <div class="table-wrap">
       <table>
         <thead>
@@ -497,6 +483,7 @@ function escapeHTML(value) {
 
 function crest(url) {
   if (!url) return '';
+
   return `<img class="crest" src="${escapeHTML(url)}"
     alt="" onerror="this.style.visibility='hidden'">`;
 }
@@ -526,9 +513,11 @@ function dateLabel(date) {
 }
 
 function statusLabel(match) {
-  if (match.status === 'IN_PLAY' ||
-      match.status === 'PAUSED' ||
-      match.status === 'LIVE') {
+  if (
+    match.status === 'IN_PLAY' ||
+    match.status === 'PAUSED' ||
+    match.status === 'LIVE'
+  ) {
     return '<span class="live">● LIVE</span>';
   }
 
@@ -542,19 +531,30 @@ function statusLabel(match) {
   return 'UPCOMING';
 }
 
-/* Find a team in the selected league table. */
+/* CORRECTED TEAM MATCHING FUNCTION */
 function findTeam(name) {
   const normal = value => String(value || '')
     .toLowerCase()
-    .replace(/[^a-z0-9]/g,'');
+    .replace(/[^a-z0-9]/g, '');
 
-  return currentTable.find(row =>
-    normal(row.team) === normal(name)
-  ) || currentTable.find(row => {
-    const a = normal(row.team);
-    const b = normal(name);
-    return a && b && (a.includes(b) || b.includes(a));
+  const target = normal(name);
+
+  if (!target) return null;
+
+  // First, look for an exact match.
+  const exact = currentTable.find(
+    row => normal(row.team) === target
+  );
+
+  if (exact) return exact;
+
+  // Only accept a partial match if it is unique.
+  const matches = currentTable.filter(row => {
+    const team = normal(row.team);
+    return team && (team.includes(target) || target.includes(team));
   });
+
+  return matches.length === 1 ? matches[0] : null;
 }
 
 /* Poisson probability calculation. */
@@ -651,7 +651,9 @@ function predict(home, away) {
   const ap = 100 - hp - dp;
 
   return {
-    hp, dp, ap,
+    hp,
+    dp,
+    ap,
     bestScore,
     over:Math.round(over25 * 100),
     under:Math.round((1 - over25) * 100),
@@ -660,7 +662,7 @@ function predict(home, away) {
   };
 }
 
-/* Render the prediction section. */
+/* Render prediction section. */
 function predictionHTML(match) {
   const p = predict(match.home, match.away);
 
@@ -683,14 +685,17 @@ function predictionHTML(match) {
           <span>Estimated score</span>
           <strong>${p.bestScore}</strong>
         </div>
+
         <div class="pred-item">
           <span>Over 2.5 goals</span>
           <strong>${p.over}%</strong>
         </div>
+
         <div class="pred-item">
           <span>Under 2.5 goals</span>
           <strong>${p.under}%</strong>
         </div>
+
         <div class="pred-item">
           <span>Both teams to score</span>
           <strong>${p.btts}% Yes · ${p.noBtts}% No</strong>
@@ -706,10 +711,12 @@ function predictionHTML(match) {
           <strong>${p.hp}%</strong>
           <span>Home win</span>
         </div>
+
         <div class="prob">
           <strong>${p.dp}%</strong>
           <span>Draw</span>
         </div>
+
         <div class="prob">
           <strong>${p.ap}%</strong>
           <span>Away win</span>
@@ -729,7 +736,9 @@ function renderMatches() {
 
   const filtered = cachedMatches.filter(match => {
     const text = [
-      match.home, match.away, match.competition
+      match.home,
+      match.away,
+      match.competition
     ].join(' ').toLowerCase();
 
     return text.includes(query);
@@ -754,11 +763,16 @@ function renderMatches() {
       : 'VS';
 
     const finished = match.status === 'FINISHED';
-    const live = ['IN_PLAY','PAUSED','LIVE']
-      .includes(match.status);
+
+    const live = [
+      'IN_PLAY',
+      'PAUSED',
+      'LIVE'
+    ].includes(match.status);
 
     const showPrediction =
-      !finished && !live &&
+      !finished &&
+      !live &&
       !['POSTPONED','CANCELLED'].includes(match.status);
 
     return `
@@ -791,7 +805,7 @@ function renderMatches() {
   }).join('');
 }
 
-/* Load competitions from the server. */
+/* Load competitions. */
 async function loadCompetitions() {
   try {
     const data = await api('/api/competitions');
@@ -841,7 +855,7 @@ async function loadMatches() {
   }
 }
 
-/* Load standings and calculate league statistics. */
+/* Load standings and league statistics. */
 async function loadStandings() {
   const code = $('competition').value;
 
@@ -849,6 +863,7 @@ async function loadStandings() {
     currentTable = [];
 
     $('tableTitle').textContent = 'Select a competition';
+
     $('standings').innerHTML =
       '<tr><td colspan="10">Select a competition to view standings.</td></tr>';
 
@@ -877,6 +892,7 @@ async function loadStandings() {
     if (!currentTable.length) {
       $('standings').innerHTML =
         '<tr><td colspan="10">No standings available.</td></tr>';
+
       renderMatches();
       return;
     }
@@ -884,15 +900,18 @@ async function loadStandings() {
     $('standings').innerHTML = currentTable.map(row => `
       <tr>
         <td>${row.position ?? '—'}</td>
+
         <td>
           <div class="team-cell">
             ${row.crest
               ? `<img src="${escapeHTML(row.crest)}"
-                   alt="" onerror="this.style.display='none'">`
+                   alt=""
+                   onerror="this.style.display='none'">`
               : ''}
             ${escapeHTML(row.team)}
           </div>
         </td>
+
         <td>${row.played ?? 0}</td>
         <td>${row.won ?? 0}</td>
         <td>${row.drawn ?? 0}</td>
@@ -935,22 +954,23 @@ async function loadStandings() {
   }
 }
 
-/* Refresh the dashboard. */
+/* Refresh dashboard. */
 async function refreshAll() {
   $('refresh').disabled = true;
   $('refresh').textContent = 'Loading...';
 
-  await loadMatches();
-  await loadStandings();
-
-  $('refresh').disabled = false;
-  $('refresh').textContent = '↻ Refresh';
+  try {
+    await loadMatches();
+    await loadStandings();
+  } finally {
+    $('refresh').disabled = false;
+    $('refresh').textContent = '↻ Refresh';
+  }
 }
 
+/* Event listeners. */
 $('competition').addEventListener('change', refreshAll);
-
 $('search').addEventListener('input', renderMatches);
-
 $('refresh').addEventListener('click', refreshAll);
 
 /* Start website. */
@@ -961,7 +981,7 @@ async function start() {
 
 start();
 
-/* Refresh fixtures periodically. */
+/* Refresh fixtures every 60 seconds. */
 setInterval(() => {
   loadMatches();
 }, 60000);
