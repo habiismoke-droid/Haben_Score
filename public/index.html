@@ -1,201 +1,341 @@
-<!doctype html>
-
-<html lang="en">
+<!DOCTYPE html><html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HabenScore — Live Football Centre</title><style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d18">
+<title>HabenScore | Live Football Centre</title><style>
 :root{
 --bg:#080d18;
---panel:#101a2b;
---line:#263951;
+--panel:#111d30;
+--panel2:#17263c;
+--line:#293d57;
 --text:#f3f7ff;
 --muted:#9aabc1;
 --green:#a7f36b;
 --cyan:#66d9e8;
---red:#ff4545;
+--red:#ff5555;
+--gold:#ffd27a;
 }
+
 *{box-sizing:border-box}
+
 body{
 margin:0;
-background:radial-gradient(ellipse at 75% -10%,#1b3650 0,transparent 38%),var(--bg);
+background:
+radial-gradient(ellipse at 75% -10%,#1b3650 0,transparent 38%),
+var(--bg);
 color:var(--text);
-font:15px/1.5 system-ui,Segoe UI,sans-serif
+font:15px/1.5 system-ui,Segoe UI,sans-serif;
 }
-.wrap{max-width:1120px;margin:auto;padding:0 22px}
+
+.wrap{max-width:1180px;margin:auto;padding:0 22px}
+
 .top{
 min-height:76px;
 border-bottom:1px solid #ffffff12;
 display:flex;
 align-items:center;
 justify-content:space-between;
-gap:16px
+gap:15px;
 }
-.brand{font-size:23px;font-weight:900;letter-spacing:-1px}
+
+.brand{font-size:25px;font-weight:950;letter-spacing:-1px}
 .brand b{color:var(--green)}
-.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px}
+.brand small{
+display:block;
+color:var(--muted);
+font-size:9px;
+letter-spacing:2px;
+}
+
 .badge{
 border:1px solid #36506c;
 background:#13243a;
 color:var(--green);
 border-radius:30px;
 padding:7px 12px;
-font-size:11px;
-font-weight:800
+font-size:10px;
+font-weight:850;
 }
-.hero{padding:42px 0 24px}
-.kicker{color:var(--green);font-size:11px;letter-spacing:2px;font-weight:850}
-.hero h1{font-size:clamp(34px,5vw,55px);line-height:1.05;letter-spacing:-2px;margin:10px 0}
+
+.hero{padding:42px 0 25px}
+.kicker{
+color:var(--green);
+font-size:10px;
+letter-spacing:2px;
+font-weight:900;
+}
+
+.hero h1{
+font-size:clamp(36px,6vw,60px);
+line-height:1.04;
+letter-spacing:-2px;
+margin:10px 0;
+}
+
 .hero h1 span{color:var(--green)}
-.hero p{color:var(--muted);max-width:650px}
-.section{margin:25px 0}
+.hero p{color:var(--muted);max-width:680px}
+
+.controls{
+display:flex;
+gap:9px;
+flex-wrap:wrap;
+margin-top:20px;
+}
+
+.btn,select,input{
+background:#17283d;
+color:var(--text);
+border:1px solid var(--line);
+border-radius:9px;
+padding:10px 13px;
+font:inherit;
+max-width:100%;
+}
+
+.btn{cursor:pointer}
+.btn:hover{border-color:var(--green)}
+.btn.primary{
+background:var(--green);
+color:#101a14;
+border:0;
+font-weight:900;
+}
+
+input{min-width:190px}
+select{min-width:220px}
+
+.section{margin:30px 0}
+
 .head{
 display:flex;
 align-items:end;
 justify-content:space-between;
 gap:12px;
-margin-bottom:14px
+margin-bottom:15px;
 }
-.head h2{margin:3px 0;font-size:22px}
+
+.head h2{margin:3px 0;font-size:23px}
 .muted{color:var(--muted);font-size:12px}
-.controls{display:flex;gap:8px;flex-wrap:wrap}
-.btn,select{
-background:#17283d;
-color:var(--text);
-border:1px solid var(--line);
-border-radius:9px;
-padding:9px 12px;
-font:inherit;
-max-width:100%
-}
-.btn{cursor:pointer}
-.btn.primary{background:var(--green);color:#101a14;border:0;font-weight:850}
+
 .grid{
 display:grid;
 grid-template-columns:repeat(2,minmax(0,1fr));
-gap:12px
+gap:13px;
 }
+
 .card{
-background:linear-gradient(145deg,#15263d,#0f1929);
+background:linear-gradient(145deg,#172941,#0f1929);
 border:1px solid var(--line);
-border-radius:14px;
-padding:16px;
-min-width:0
+border-radius:15px;
+padding:17px;
+min-width:0;
 }
+
 .matchtop{
 display:flex;
 justify-content:space-between;
-gap:8px;
+gap:10px;
 font-size:11px;
 color:var(--cyan);
-font-weight:800
+font-weight:850;
 }
-.time{color:var(--muted);font-weight:500;text-align:right}
+
+.time{
+color:var(--muted);
+font-weight:500;
+text-align:right;
+}
+
 .teams{
 display:grid;
 grid-template-columns:1fr auto 1fr;
-gap:10px;
+gap:9px;
 align-items:center;
-margin:20px 0
+margin:22px 0;
 }
+
 .club{
 display:flex;
 align-items:center;
 gap:9px;
-font-weight:750;
+font-weight:800;
 font-size:13px;
-min-width:0
+min-width:0;
 }
+
 .club span{overflow-wrap:anywhere}
 .club:last-child{justify-content:flex-end;text-align:right}
-.crest{width:30px;height:30px;object-fit:contain;flex-shrink:0}
-.vs{color:var(--muted);font-size:11px}
-.score{font-size:23px;font-weight:900;white-space:nowrap;letter-spacing:1px}
+
+.crest{
+width:32px;
+height:32px;
+object-fit:contain;
+flex-shrink:0;
+}
+
+.vs{color:var(--muted);font-size:12px}
+.score{
+font-size:25px;
+font-weight:950;
+white-space:nowrap;
+letter-spacing:1px;
+}
+
 .result{
 border-top:1px solid var(--line);
-padding-top:10px;
+padding-top:11px;
 display:flex;
 justify-content:space-between;
 align-items:center;
 gap:8px;
 color:var(--muted);
-font-size:12px
+font-size:11px;
 }
-.status{color:var(--green);font-weight:800}
+
+.status{color:var(--green);font-weight:850}
+
 .live{
 display:inline-flex;
 align-items:center;
 gap:6px;
 background:#40151b;
-color:#ff6666;
+color:#ff7777;
 border:1px solid #a92b36;
 border-radius:20px;
 padding:4px 9px;
 font-size:10px;
-font-weight:900;
-letter-spacing:1px
+font-weight:950;
 }
+
 .live-dot{
-width:7px;height:7px;border-radius:50%;
+width:7px;
+height:7px;
+border-radius:50%;
 background:var(--red);
-animation:pulse 1.2s infinite
+animation:pulse 1.2s infinite;
 }
+
 @keyframes pulse{50%{opacity:.3}}
-.halftime{color:#ffd27a;font-weight:900}
+
+.halftime{color:var(--gold);font-weight:900}
 .finished{color:var(--green);font-weight:900}
+
+.matchdetails{
+border-top:1px solid var(--line);
+margin-top:12px;
+padding-top:10px;
+font-size:11px;
+color:var(--muted);
+}
+
+.goals{margin-top:7px;line-height:1.8}
+.estimate{
+display:inline-block;
+margin-top:10px;
+padding:6px 9px;
+border:1px solid #52743b;
+border-radius:8px;
+color:var(--green);
+font-size:11px;
+font-weight:800;
+}
+
 .state{
-padding:20px;
+padding:22px;
 text-align:center;
 color:var(--muted);
 border:1px dashed var(--line);
 border-radius:12px;
-grid-column:1/-1
+grid-column:1/-1;
 }
+
 .tablewrap{overflow-x:auto}
-.table{width:100%;border-collapse:collapse;min-width:620px}
+.table{
+width:100%;
+border-collapse:collapse;
+min-width:650px;
+}
+
 .table th,.table td{
-padding:10px 9px;
+padding:11px 9px;
 text-align:right;
 border-bottom:1px solid var(--line);
-font-size:12px
+font-size:12px;
 }
-.table th{color:var(--muted);font-weight:700}
+
+.table th{color:var(--muted);font-weight:800}
 .table th:nth-child(2),.table td:nth-child(2){text-align:left}
-.teamcell{display:flex;align-items:center;gap:8px;font-weight:700}
-.teamcell img{width:22px;height:22px;object-fit:contain}
-.notice{color:var(--muted);font-size:11px;margin:16px 0 35px}
+
+.teamcell{
+display:flex;
+align-items:center;
+gap:8px;
+font-weight:750;
+}
+
+.teamcell img{width:23px;height:23px;object-fit:contain}
+
+.statsgrid{
+display:grid;
+grid-template-columns:repeat(4,minmax(0,1fr));
+gap:10px;
+}
+
+.statbox{
+background:#17283d;
+border:1px solid var(--line);
+border-radius:12px;
+padding:14px;
+}
+
+.statbox strong{
+display:block;
+font-size:23px;
+color:var(--green);
+}
+
+.statbox span{font-size:11px;color:var(--muted)}
+
+.notice{
+color:var(--muted);
+font-size:11px;
+margin:17px 0 35px;
+}
+
 footer{
 border-top:1px solid #ffffff12;
-padding:22px 0 35px;
+padding:23px 0 35px;
 color:var(--muted);
-font-size:11px
+font-size:11px;
 }
+
 @media(max-width:700px){
 .wrap{padding:0 14px}
 .top{padding:14px 0}
 .hero{padding-top:28px}
 .grid{grid-template-columns:1fr}
 .head{align-items:start;flex-direction:column}
+.statsgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.controls>*{width:100%}
+input,select{min-width:0}
 }
-</style></head><body>
-<header class="top wrap">
+</style></head><body><header class="top wrap">
 <div class="brand">
 HABEN<b>SCORE</b>
 <small>FOOTBALL INSIGHTS</small>
 </div>
-<span class="badge" id="connection">CHECKING DATA CONNECTION…</span>
-</header><main class="wrap">
-<section class="hero">
-<div class="kicker">REAL FIXTURES · REAL TABLES</div>
+<span class="badge" id="connection">CHECKING CONNECTION…</span>
+</header><main class="wrap"><section class="hero">
+<div class="kicker">FOOTBALL · FIXTURES · STATISTICS</div>
 <h1>Football data,<br><span>made clear.</span></h1>
 <p>
-Follow football fixtures, scores and league standings from the competitions available through the data provider.
-All match information is sourced data. Forecasts will only be shown when reliable statistics are available.
+Follow football fixtures, live scores, competition tables and match statistics.
+All information is displayed according to the data available from the provider.
 </p><div class="controls">
-<button class="btn primary" onclick="loadMatches()">Refresh matches ↻</button>
-<select id="leagueSelect" aria-label="Choose competition">
+<button class="btn primary" id="refreshMatches">Refresh matches ↻</button><select id="leagueSelect" aria-label="Choose competition">
 <option value="">Loading competitions…</option>
-</select>
+</select><input id="teamSearch" type="search" placeholder="Search a team…" aria-label="Search teams">
 </div>
 </section><section class="section">
 <div class="head">
@@ -204,47 +344,57 @@ All match information is sourced data. Forecasts will only be shown when reliabl
 <h2>Football matches</h2>
 </div>
 <span class="muted" id="matchUpdated">Loading fixtures…</span>
-</div>
-<div class="grid" id="matches">
-<div class="state">Loading competitions and fixtures…</div>
-</div>
-</section><section class="section">
-<div class="head">
-<div>
-<div class="kicker">LEAGUE TABLE</div>
-<h2 id="tableTitle">Standings</h2>
-</div>
-<button class="btn" onclick="loadStandings()">Refresh table ↻</button>
-</div>
-<div class="card tablewrap" id="standings">
-<div class="state">Choose a league to view standings.</div>
+</div><div class="grid" id="matches">
+<div class="state">Loading football data…</div>
 </div>
 </section><section class="section">
 <div class="head">
 <div>
-<div class="kicker">MATCH FORECASTS</div>
-<h2>Predictions</h2>
+<div class="kicker">COMPETITION STATISTICS</div>
+<h2 id="tableTitle">League standings</h2>
 </div>
+<button class="btn" id="refreshTable">Refresh table ↻</button>
+</div><div class="card tablewrap" id="standings">
+<div class="state">Choose a league to view its standings.</div>
 </div>
-<div class="card">
-<p class="muted">
-Match forecasts are not available yet. Reliable predictions require team-form and performance statistics. HabenScore will not display invented predictions as factual analysis.
+</section><section class="section">
+<div class="head">
+<div>
+<div class="kicker">TEAM PERFORMANCE</div>
+<h2>League statistics</h2>
+</div>
+</div><div class="statsgrid" id="leagueStats">
+<div class="statbox"><strong>—</strong><span>Teams</span></div>
+<div class="statbox"><strong>—</strong><span>Matches played</span></div>
+<div class="statbox"><strong>—</strong><span>Total goals</span></div>
+<div class="statbox"><strong>—</strong><span>League leader</span></div>
+</div>
+</section><section class="section">
+<div class="head">
+<div>
+<div class="kicker">MATCH ANALYSIS</div>
+<h2>Estimated match outlook</h2>
+</div>
+</div><div class="card">
+<p class="muted" id="predictionInfo">
+Select a league with available standings to see simple table-based estimates for upcoming matches.
+These estimates are based on league performance only and are not guaranteed results.
 </p>
 </div>
 </section><p class="notice">
-Data is supplied by football-data.org and may have coverage or update limits depending on competition and plan.
-Live scores and match minutes appear only when provided by the data provider.
-HabenScore forecasts are estimates, not official results or guarantees.
-</p>
-</main><footer class="wrap">
-© 2026 HabenScore · Built for football information and analysis.
+Football data supplied by football-data.org. Competition coverage and update frequency depend on provider access.
+Live scores, goal events and statistics appear only when supplied by the provider.
+HabenScore estimates are illustrative and are not official results or guarantees.
+</p></main><footer class="wrap">
+© 2026 HabenScore · Football information and analysis.
 </footer><script>
 const $ = s => document.querySelector(s);
 
 let competitions = [];
-let selectedCompetition = '';
+let currentTable = [];
+let requestNumber = 0;
 
-const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({
+const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({
 '&':'&amp;',
 '<':'&lt;',
 '>':'&gt;',
@@ -252,19 +402,31 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({
 "'":'&#39;'
 }[c]));
 
-function crest(url){
-return url
-? `<img class="crest" src="${esc(url)}" alt="" onerror="this.style.display='none'">`
-: '<span class="crest"></span>';
+async function api(path){
+const response = await fetch(path,{
+headers:{'Accept':'application/json'}
+});
+
+const text = await response.text();
+let data;
+
+try{
+data = text ? JSON.parse(text) : {};
+}catch{
+throw new Error('The server returned an invalid response.');
 }
 
-async function api(path){
-const r = await fetch(path);
-const d = await r.json();
+if(!response.ok){
+throw new Error(data.error || `Request failed (${response.status})`);
+}
 
-if(!r.ok) throw new Error(d.error || `Request failed (${r.status})`);
+return data;
+}
 
-return d;
+function crest(url){
+return url
+? `<img class="crest" src="${esc(url)}" alt="" loading="lazy" onerror="this.style.display='none'">`
+: '<span class="crest"></span>';
 }
 
 function dateLabel(value){
@@ -272,7 +434,7 @@ const date = new Date(value);
 
 if(Number.isNaN(date.getTime())) return 'Date unavailable';
 
-return new Intl.DateTimeFormat(undefined,{
+return new Intl.DateTimeFormat('en-GB',{
 weekday:'short',
 day:'numeric',
 month:'short',
@@ -283,18 +445,21 @@ timeZoneName:'short'
 }).format(date);
 }
 
-function matchStatus(m){
-const status = String(m.status || '').toUpperCase();
+function matchStatus(match){
+const status = String(match.status || '').toUpperCase();
 
 if(status === 'IN_PLAY'){
 return '<span class="live"><span class="live-dot"></span> LIVE</span>';
 }
+
 if(status === 'PAUSED'){
 return '<span class="halftime">HALF-TIME</span>';
 }
+
 if(status === 'FINISHED'){
 return '<span class="finished">FULL TIME</span>';
 }
+
 if(status === 'POSTPONED') return 'POSTPONED';
 if(status === 'CANCELLED') return 'CANCELLED';
 if(status === 'SUSPENDED') return 'SUSPENDED';
@@ -302,32 +467,88 @@ if(status === 'SUSPENDED') return 'SUSPENDED';
 return 'UPCOMING';
 }
 
-function matchCentre(m){
-const status = String(m.status || '').toUpperCase();
-const hasScore = m.homeScore != null && m.awayScore != null;
+function matchCentre(match){
+const status = String(match.status || '').toUpperCase();
+const hasScore = match.homeScore != null && match.awayScore != null;
 
-if(['IN_PLAY','PAUSED','FINISHED'].includes(status)){
-return hasScore
-? `<span class="score">${esc(m.homeScore)} - ${esc(m.awayScore)}</span>`
-: '<span class="vs">VS</span>';
+if(['IN_PLAY','PAUSED','FINISHED'].includes(status) && hasScore){
+return `<span class="score">${esc(match.homeScore)} - ${esc(match.awayScore)}</span>`;
 }
 
 return '<span class="vs">VS</span>';
 }
 
-function matchMinute(m){
-if(m.minute == null) return '';
-return ` · ${esc(m.minute)}'`;
+function goalDetails(match){
+if(!Array.isArray(match.goals) || !match.goals.length){
+return '';
+}
+
+return `
+<div class="goals">
+<strong>Goal events:</strong><br>
+${match.goals.map(goal=>{
+const minute = goal.minute != null ? `${esc(goal.minute)}'` : '';
+const scorer = esc(goal.scorer || 'Unknown scorer');
+const team = esc(goal.team || '');
+return `${minute} ${scorer}${team ? ` (${team})` : ''}`;
+}).join('<br>')}
+</div>
+`;
+}
+
+function matchDetails(match){
+const details = [];
+
+if(match.matchday != null){
+details.push(`Matchday ${esc(match.matchday)}`);
+}
+
+if(match.utcDate){
+details.push(dateLabel(match.utcDate));
+}
+
+return details.join(' · ');
+}
+
+function estimateMatch(match){
+if(!currentTable.length) return '';
+
+const home = currentTable.find(t=>
+String(t.team).toLowerCase() === String(match.home).toLowerCase()
+);
+
+const away = currentTable.find(t=>
+String(t.team).toLowerCase() === String(match.away).toLowerCase()
+);
+
+if(!home || !away || !home.played || !away.played){
+return '';
+}
+
+const homePoints = Number(home.points) / Number(home.played);
+const awayPoints = Number(away.points) / Number(away.played);
+
+if(!Number.isFinite(homePoints) || !Number.isFinite(awayPoints)){
+return '';
+}
+
+let outlook = 'Even matchup';
+
+if(homePoints > awayPoints + 0.35){
+outlook = 'Home team has the stronger table record';
+}else if(awayPoints > homePoints + 0.35){
+outlook = 'Away team has the stronger table record';
+}
+
+return `<div class="estimate">Table-based estimate: ${esc(outlook)}</div>`;
 }
 
 async function loadCompetitions(){
 const select = $('#leagueSelect');
 
-select.innerHTML = '<option value="">Loading competitions…</option>';
-
 try{
-const d = await api('/api/competitions');
-competitions = d.competitions || [];
+const data = await api('/api/competitions');
+competitions = data.competitions || [];
 
 if(!competitions.length){
 select.innerHTML = '<option value="">No competitions available</option>';
@@ -337,27 +558,23 @@ return;
 select.innerHTML =
 '<option value="">All competitions</option>' +
 competitions.map(c=>`
-<option value="${esc(c.code)}">
-${esc(c.name)} — ${esc(c.area || '')}
-</option>
+<option value="${esc(c.code)}">${esc(c.name)} — ${esc(c.area || '')}</option>
 `).join('');
 
-selectedCompetition = '';
 await loadMatches();
 await loadStandings();
 
-}catch(e){
+}catch(error){
 select.innerHTML = '<option value="">Could not load competitions</option>';
-$('#matches').innerHTML =
-`<div class="state">${esc(e.message)}</div>`;
+$('#matches').innerHTML = `<div class="state">${esc(error.message)}</div>`;
 }
 }
 
 async function loadMatches(){
 const box = $('#matches');
 const code = $('#leagueSelect').value;
+const thisRequest = ++requestNumber;
 
-selectedCompetition = code;
 box.innerHTML = '<div class="state">Loading fixtures…</div>';
 
 try{
@@ -365,60 +582,107 @@ const path = code
 ? `/api/matches?competition=${encodeURIComponent(code)}`
 : '/api/matches';
 
-const d = await api(path);
-const matches = d.matches || [];
+const data = await api(path);
+
+if(thisRequest !== requestNumber) return;
+
+let matches = data.matches || [];
+
+const search = $('#teamSearch').value.trim().toLowerCase();
+
+if(search){
+matches = matches.filter(m=>
+String(m.home).toLowerCase().includes(search) ||
+String(m.away).toLowerCase().includes(search)
+);
+}
 
 if(!matches.length){
-box.innerHTML =
-'<div class="state">No fixtures are available for this competition right now. Try refreshing later.</div>';
-$('#matchUpdated').textContent = 'No fixtures returned';
+box.innerHTML = '<div class="state">No matching fixtures found. Try another competition or team.</div>';
+$('#matchUpdated').textContent = 'No fixtures found';
 return;
 }
 
-box.innerHTML = matches.map(m=>{
-const status = String(m.status || '').toUpperCase();
+box.innerHTML = matches.map(match=>{
+const status = String(match.status || '').toUpperCase();
+const hasScore = match.homeScore != null && match.awayScore != null;
 
 return `
 <article class="card">
 <div class="matchtop">
-<span>${esc(m.competition)}</span>
-<span class="time">${dateLabel(m.utcDate)}</span>
+<span>${esc(match.competition)}</span>
+<span class="time">${dateLabel(match.utcDate)}</span>
 </div>
 
 <div class="teams">
 <div class="club">
-${crest(m.homeCrest)}
-<span>${esc(m.home)}</span>
+${crest(match.homeCrest)}
+<span>${esc(match.home)}</span>
 </div>
 
-${matchCentre(m)}
+${matchCentre(match)}
 
 <div class="club">
-<span>${esc(m.away)}</span>
-${crest(m.awayCrest)}
+<span>${esc(match.away)}</span>
+${crest(match.awayCrest)}
 </div>
 </div>
 
 <div class="result">
-<span>${matchStatus(m)}${status === 'IN_PLAY' ? matchMinute(m) : ''}</span>
+<span>${matchStatus(match)}${status === 'IN_PLAY' && match.minute != null ? ` · ${esc(match.minute)}'` : ''}</span>
 <span class="status">${
 ['IN_PLAY','PAUSED','FINISHED'].includes(status)
-? (m.homeScore == null || m.awayScore == null ? 'Score unavailable' : 'Match score')
+? (hasScore ? 'Match score' : 'Score unavailable')
 : 'Upcoming'
 }</span>
+</div>
+
+<div class="matchdetails">
+${matchDetails(match)}
+${goalDetails(match)}
+${!['IN_PLAY','PAUSED','FINISHED'].includes(status) ? estimateMatch(match) : ''}
 </div>
 </article>
 `;
 }).join('');
 
 $('#matchUpdated').textContent =
-`${matches.length} fixtures · refreshed just now`;
+`${matches.length} matches · refreshed just now`;
 
-}catch(e){
+}catch(error){
+if(thisRequest !== requestNumber) return;
+
 box.innerHTML =
-`<div class="state">${esc(e.message)}<br><br>Check your API connection and try again.</div>`;
-$('#matchUpdated').textContent = 'Could not load fixtures';
+`<div class="state">${esc(error.message)}<br><br>Please refresh and try again.</div>`;
+
+$('#matchUpdated').textContent = 'Update failed';
 }
+}
+
+function updateLeagueStats(table){
+const box = $('#leagueStats');
+
+if(!table.length){
+box.innerHTML = `
+<div class="statbox"><strong>—</strong><span>Teams</span></div>
+<div class="statbox"><strong>—</strong><span>Matches played</span></div>
+<div class="statbox"><strong>—</strong><span>Total goals</span></div>
+<div class="statbox"><strong>—</strong><span>League leader</span></div>
+`;
+return;
+}
+
+const teams = table.length;
+const played = table.reduce((sum,t)=>sum + Number(t.played || 0),0);
+const goals = table.reduce((sum,t)=>sum + Number(t.goalsFor || 0),0);
+const leader = table[0]?.team || '—';
+
+box.innerHTML = `
+<div class="statbox"><strong>${teams}</strong><span>Teams</span></div>
+<div class="statbox"><strong>${played}</strong><span>Team matches played</span></div>
+<div class="statbox"><strong>${goals}</strong><span>Goals scored</span></div>
+<div class="statbox"><strong>${esc(leader)}</strong><span>League leader</span></div>
+`;
 }
 
 async function loadStandings(){
@@ -426,10 +690,14 @@ const code = $('#leagueSelect').value;
 const box = $('#standings');
 const selected = competitions.find(c=>c.code === code);
 
+currentTable = [];
+updateLeagueStats([]);
+
 if(!code){
 $('#tableTitle').textContent = 'League standings';
-box.innerHTML =
-'<div class="state">Choose a league from the competition list to view its standings.</div>';
+box.innerHTML = '<div class="state">Choose a league to view standings and team statistics.</div>';
+$('#predictionInfo').textContent =
+'Select a league with available standings to see simple table-based estimates for upcoming matches.';
 return;
 }
 
@@ -437,81 +705,84 @@ $('#tableTitle').textContent =
 `${selected ? selected.name : code} standings`;
 
 if(selected && selected.type === 'CUP'){
-box.innerHTML =
-'<div class="state">Standings are not normally provided for this cup competition.</div>';
+box.innerHTML = '<div class="state">League standings are not normally available for this cup competition.</div>';
+$('#predictionInfo').textContent =
+'Table-based estimates are unavailable for this cup because league standings are not available here.';
 return;
 }
 
-box.innerHTML = '<div class="state">Loading standings…</div>';
+box.innerHTML = '<div class="state">Loading league table…</div>';
 
 try{
-const d = await api(`/api/standings/${encodeURIComponent(code)}`);
-const table = d.table || [];
+const data = await api(`/api/standings/${encodeURIComponent(code)}`);
+const table = data.table || [];
 
 if(!table.length){
-box.innerHTML =
-'<div class="state">No standings are available for this competition right now.</div>';
+box.innerHTML = '<div class="state">No standings are available for this competition right now.</div>';
 return;
 }
+
+currentTable = table;
+updateLeagueStats(table);
 
 box.innerHTML = `
 <table class="table">
 <thead>
 <tr>
-<th>#</th>
-<th>Club</th>
-<th>MP</th>
-<th>W</th>
-<th>D</th>
-<th>L</th>
-<th>GF</th>
-<th>GA</th>
-<th>GD</th>
-<th>Pts</th>
+<th>#</th><th>Club</th><th>MP</th><th>W</th><th>D</th><th>L</th>
+<th>GF</th><th>GA</th><th>GD</th><th>Pts</th>
 </tr>
 </thead>
 <tbody>
-${table.map(r=>`
+${table.map(row=>`
 <tr>
-<td>${esc(r.position)}</td>
+<td>${esc(row.position)}</td>
 <td>
 <div class="teamcell">
-${crest(r.crest)}
-${esc(r.team)}
+${crest(row.crest)}
+${esc(row.team)}
 </div>
 </td>
-<td>${esc(r.played)}</td>
-<td>${esc(r.won)}</td>
-<td>${esc(r.drawn)}</td>
-<td>${esc(r.lost)}</td>
-<td>${esc(r.goalsFor)}</td>
-<td>${esc(r.goalsAgainst)}</td>
-<td>${Number(r.goalDifference) > 0 ? '+' : ''}${esc(r.goalDifference)}</td>
-<td><b>${esc(r.points)}</b></td>
+<td>${esc(row.played)}</td>
+<td>${esc(row.won)}</td>
+<td>${esc(row.drawn)}</td>
+<td>${esc(row.lost)}</td>
+<td>${esc(row.goalsFor)}</td>
+<td>${esc(row.goalsAgainst)}</td>
+<td>${Number(row.goalDifference) > 0 ? '+' : ''}${esc(row.goalDifference)}</td>
+<td><b>${esc(row.points)}</b></td>
 </tr>
 `).join('')}
 </tbody>
 </table>
 `;
 
-}catch(e){
+$('#predictionInfo').textContent =
+'Upcoming matches in this league may show a simple comparison of each team’s points per match. This is only a table-based indicator, not a full prediction model.';
+
+}catch(error){
+currentTable = [];
+updateLeagueStats([]);
 box.innerHTML =
-`<div class="state">Standings could not be loaded: ${esc(e.message)}</div>`;
+`<div class="state">Standings could not be loaded: ${esc(error.message)}</div>`;
+$('#predictionInfo').textContent =
+'No table-based estimates are available because the league standings could not be loaded.';
 }
 }
 
 async function check(){
 try{
-const h = await api('/api/health');
+const data = await api('/api/health');
 
 $('#connection').textContent =
-h.configured ? '● DATA API CONNECTED' : '● API TOKEN NEEDED';
+data.configured ? '● DATA API CONNECTED' : '● API TOKEN NEEDED';
 
 $('#connection').style.color =
-h.configured ? 'var(--green)' : '#ffd27a';
+data.configured ? 'var(--green)' : 'var(--gold)';
 
 }catch{
 $('#connection').textContent = '● SERVER NOT READY';
+$('#connection').style.color = 'var(--gold)';
 }
 }
 
@@ -520,12 +791,19 @@ await loadMatches();
 await loadStandings();
 });
 
+$('#refreshMatches').addEventListener('click',loadMatches);
+$('#refreshTable').addEventListener('click',loadStandings);
+
+$('#teamSearch').addEventListener('input',()=>{
+loadMatches();
+});
+
 check();
 loadCompetitions();
 
 setInterval(()=>{
 loadMatches();
-},30000);
+},60000);
 
 setInterval(check,60000);
 </script></body>
