@@ -35,7 +35,7 @@ async function footballData(endpoint) {
   return response.json();
 }
 
-// Cache the competitions list to reduce API requests.
+// Cache competitions for 10 minutes.
 let competitionsCache = null;
 let competitionsCacheTime = 0;
 
@@ -63,6 +63,7 @@ async function getCompetitions() {
   return competitionsCache;
 }
 
+// API health check.
 app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
@@ -70,7 +71,7 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
-// List competitions available to your API account.
+// Available competitions.
 app.get('/api/competitions', async (_req, res) => {
   try {
     const competitions = await getCompetitions();
@@ -80,7 +81,7 @@ app.get('/api/competitions', async (_req, res) => {
   }
 });
 
-// Get matches, optionally filtered by competition code.
+// Get matches.
 app.get('/api/matches', async (req, res) => {
   try {
     const today = new Date();
@@ -118,11 +119,16 @@ app.get('/api/matches', async (req, res) => {
     const matches = (data.matches || []).map(m => {
       const score = m.score || {};
 
-      const currentScore =
-        score.fullTime ||
-        score.regularTime ||
-        score.halfTime ||
-        {};
+      // Select the first score containing both values.
+      const scoreOptions = [
+        score.fullTime,
+        score.regularTime,
+        score.halfTime
+      ];
+
+      const currentScore = scoreOptions.find(
+        s => s && s.home != null && s.away != null
+      ) || {};
 
       return {
         id: m.id,
@@ -160,7 +166,7 @@ app.get('/api/matches', async (req, res) => {
   }
 });
 
-// Get standings for available competitions.
+// League standings.
 app.get('/api/standings/:code', async (req, res) => {
   const code = String(req.params.code).toUpperCase();
 
@@ -210,10 +216,15 @@ app.get('/api/standings/:code', async (req, res) => {
   }
 });
 
-app.get('*', (_req, res) => {
+// Website homepage.
+app.use((req, res) => {
+  if (req.path.startsWith('/api/')) {
+    return res.status(404).json({ error: 'API endpoint not found.' });
+  }
+
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 app.listen(PORT, () => {
-  console.log(`HabenScore running at http://localhost:${PORT}`);
+  console.log(`HabenScore running on port ${PORT}`);
 });
