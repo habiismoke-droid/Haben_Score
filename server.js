@@ -26,7 +26,8 @@ headers: {
 if (!response.ok) {
 const details = await response.text();
 const err = new Error(
-`Football data provider returned ${response.status}. ${details.slice(0, 180)}`
+  `Football data provider returned ${response.status}. ${details.slice(0, 180)}`
+);
 err.status = response.status;
 throw err;
 }
