@@ -234,9 +234,9 @@ app.get('/api/world/countries', async (req, res) => {
         const sources = [];
 
         // THESPORTSDB COUNTRIES
-
         if (results[0].status === 'fulfilled') {
-const list = results[0].value.countries || [];
+            const list = results[0].value.countries || [];
+
             for (const item of list) {
                 const name = typeof item === 'string'
                     ? item
@@ -252,7 +252,9 @@ const list = results[0].value.countries || [];
                 countries.set(key, {
                     name,
                     code: '',
-                    flag: '',
+                    flag: typeof item === 'object'
+                        ? item.flag_url_32 || item.flag || ''
+                        : '',
                     source: 'TheSportsDB'
                 });
             }
@@ -261,7 +263,6 @@ const list = results[0].value.countries || [];
         }
 
         // FOOTBALL-DATA.ORG COUNTRIES
-
         if (results[1].status === 'fulfilled') {
             const areas = results[1].value.areas || [];
 
@@ -285,7 +286,6 @@ const list = results[0].value.countries || [];
                     name,
                     code,
                     flag: area.flag || countryFlag(code),
-
                     source: existing
                         ? 'TheSportsDB + Football-Data.org'
                         : 'Football-Data.org'
