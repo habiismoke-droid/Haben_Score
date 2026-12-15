@@ -57,7 +57,14 @@ th{color:var(--muted)}
 .tablewrap{overflow-x:auto}
 .country,.league,.teamcard{cursor:pointer;transition:.2s}
 .country:hover,.league:hover,.teamcard:hover{border-color:var(--green)}
-.flag{font-size:24px;margin-right:8px}
+.country-flag{
+  width:36px;
+  height:26px;
+  object-fit:cover;
+  border-radius:4px;
+  margin-right:10px;
+  vertical-align:middle;
+}
 .logoimg{width:42px;height:42px;object-fit:contain}
 .newslink{color:var(--text);text-decoration:none}
 .newslink:hover{color:var(--green)}
@@ -353,6 +360,32 @@ async function loadCountries(){
  }catch(e){box.innerHTML=empty("Countries could not be loaded.");}
 }
 function filterCountries(){
+ const q=(document.getElementById("countrySearch").value||"").toLowerCase();
+
+ const list=allCountries.filter(c=>
+  (c.name||"").toLowerCase().includes(q)
+ );
+
+ document.getElementById("countryList").innerHTML=list.length?
+ list.map(c=>{
+  const flag=c.flag||"";
+
+  const flagHTML=flag.startsWith("http")
+   ? `<img class="country-flag"
+        src="${esc(flag)}"
+        alt="${esc(c.name)} flag"
+        onerror="this.style.display='none'">`
+   : `<span class="flag">${esc(flag||"🌍")}</span>`;
+
+  return `
+   <div class="card country"
+        onclick="loadCountryLeagues('${esc(c.name)}')">
+    <h3>${flagHTML}${esc(c.name)}</h3>
+    <span class="small muted">View leagues →</span>
+   </div>`;
+ }).join("")
+ :empty("No countries found.");
+}
  const q=(document.getElementById("countrySearch").value||"").toLowerCase();
  const list=allCountries.filter(c=>c.name.toLowerCase().includes(q));
  document.getElementById("countryList").innerHTML=list.length?
