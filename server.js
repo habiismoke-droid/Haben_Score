@@ -16,7 +16,7 @@ err.status = 503;
 throw err;
 }
 
-const response = await fetch("${API}${endpoint}", {
+const response = await fetch(`${API}${endpoint}`, {
 headers: {
 'X-Auth-Token': TOKEN,
 'Accept': 'application/json'
@@ -26,8 +26,7 @@ headers: {
 if (!response.ok) {
 const details = await response.text();
 const err = new Error(
-"Football data provider returned ${response.status}. ${details.slice(0, 180)}"
-);
+`Football data provider returned ${response.status}. ${details.slice(0, 180)}`
 err.status = response.status;
 throw err;
 }
@@ -120,7 +119,7 @@ error: 'Unsupported competition code.'
 }
 
 try {
-const data = await footballData("/competitions/${code}/standings");
+const data = await footballData(`/competitions/${code}/standings`);
 
 const table =
   data.standings?.find(s => s.type === 'TOTAL')?.table ||
@@ -159,5 +158,5 @@ res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 app.listen(PORT, () => {
-console.log("HabenScore running at http://localhost:${PORT}");
+console.log(`HabenScore running at http://localhost:${PORT}`);
 });
