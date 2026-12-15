@@ -186,8 +186,10 @@ app.get('/api/world/countries', async (req, res) => {
         // THESPORTSDB COUNTRIES
 
         if (results[0].status === 'fulfilled') {
-            const list = results[0].value.countries || [];
-
+            const list =
+    results[0].value.leagues ||
+    results[0].value.countries ||
+    [];
             for (const item of list) {
                 const name = typeof item === 'string'
                     ? item
