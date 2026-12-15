@@ -13,12 +13,12 @@ const NEWS_RSS = 'https://feeds.bbci.co.uk/sport/football/rss.xml';
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
-
 // --------------------------------------------------
-// CACHE
+// CACHE WITH REQUEST DEDUPLICATION
 // --------------------------------------------------
 
 const cache = new Map();
+const pendingRequests = new Map();
 
 async function cached(key, ttl, callback) {
     const existing = cache.get(key);
@@ -27,52 +27,102 @@ async function cached(key, ttl, callback) {
         return existing.data;
     }
 
-    const data = await callback();
+    if (pendingRequests.has(key)) {
+        return pendingRequests.get(key);
+    }
 
-    cache.set(key, {
-        data,
-        expiry: Date.now() + ttl
-    });
+    const request = (async () => {
+        try {
+            const data = await callback();
 
-    return data;
+            cache.set(key, {
+                data,
+                expiry: Date.now() + ttl
+            });
+
+            return data;
+        } catch (error) {
+            // Keep previously cached data as a temporary fallback.
+            if (existing) {
+                console.error(
+                    `Using cached fallback for ${key}:`,
+                    error.message
+                );
+
+                return existing.data;
+            }
+
+            throw error;
+        } finally {
+            pendingRequests.delete(key);
+        }
+    })();
+
+    pendingRequests.set(key, request);
+    return request;
 }
-
 // --------------------------------------------------
-// API REQUEST HELPERS
+// API REQUEST HELPERS WITH SOURCE DIAGNOSTICS
 // --------------------------------------------------
 
 async function requestJSON(url, headers = {}) {
-    const response = await fetch(url, {
-        headers,
-        signal: AbortSignal.timeout(15000)
-    });
+    const hostname = new URL(url).hostname;
 
-    if (!response.ok) {
-        throw new Error(`API request failed: ${response.status}`);
+    try {
+        const response = await fetch(url, {
+            headers,
+            signal: AbortSignal.timeout(15000)
+        });
+
+        if (!response.ok) {
+            const retryAfter = response.headers.get('retry-after');
+
+            console.error(
+                `API ERROR | Source: ${hostname} | Status: ${response.status} | Retry-After: ${retryAfter || 'not provided'}`
+            );
+
+            throw new Error(
+                `${hostname} returned HTTP ${response.status}`
+            );
+        }
+
+        return await response.json();
+
+    } catch (error) {
+        console.error(
+            `API CONNECTION ERROR | Source: ${hostname} | ${error.message}`
+        );
+
+        throw error;
     }
-
-    return response.json();
 }
 
 async function footballData(endpoint) {
     if (!TOKEN) {
-        throw new Error('FOOTBALL_DATA_TOKEN is not configured');
+        throw new Error(
+            'FOOTBALL_DATA_TOKEN is not configured'
+        );
     }
 
-    return requestJSON(`${FOOTBALL_API}${endpoint}`, {
-        'X-Auth-Token': TOKEN
-    });
+    return requestJSON(
+        `${FOOTBALL_API}${endpoint}`,
+        {
+            'X-Auth-Token': TOKEN
+        }
+    );
 }
 
 async function sportsData(endpoint) {
-    return requestJSON(`${SPORTS_API}/${endpoint}`);
+    return requestJSON(
+        `${SPORTS_API}/${endpoint}`
+    );
 }
 
 function handleError(res, error) {
-    console.error(error.message);
+    console.error('REQUEST FAILED:', error.message);
 
     res.status(502).json({
-        error: 'Unable to retrieve data from the football data source.',
+        error: 'Unable to retrieve football data.',
         details: error.message
     });
 }
@@ -186,10 +236,7 @@ app.get('/api/world/countries', async (req, res) => {
         // THESPORTSDB COUNTRIES
 
         if (results[0].status === 'fulfilled') {
-            const list =
-    results[0].value.leagues ||
-    results[0].value.countries ||
-    [];
+const list = results[0].value.countries || [];
             for (const item of list) {
                 const name = typeof item === 'string'
                     ? item
