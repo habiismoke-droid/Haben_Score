@@ -12,7 +12,8 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 const cache = new Map();
 
-async function footballData(endpoint) {
+// Football API request.
+async function footballData(endpoint, extraHeaders = {}) {
   if (!TOKEN) {
     const err = new Error('Football API token is not configured.');
     err.status = 503;
@@ -22,7 +23,8 @@ async function footballData(endpoint) {
   const response = await fetch(`${API}${endpoint}`, {
     headers: {
       'X-Auth-Token': TOKEN,
-      'Accept': 'application/json'
+      'Accept': 'application/json',
+      ...extraHeaders
     }
   });
 
@@ -41,7 +43,12 @@ async function footballData(endpoint) {
 }
 
 // Cached API requests.
-async function cachedData(key, endpoint, ttl = 60000) {
+async function cachedData(
+  key,
+  endpoint,
+  ttl = 60000,
+  extraHeaders = {}
+) {
   const now = Date.now();
   const saved = cache.get(key);
 
@@ -49,7 +56,7 @@ async function cachedData(key, endpoint, ttl = 60000) {
     return saved.data;
   }
 
-  const data = await footballData(endpoint);
+  const data = await footballData(endpoint, extraHeaders);
 
   cache.set(key, {
     time: now,
@@ -93,7 +100,7 @@ app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
     configured: Boolean(TOKEN),
-    version: '2.0'
+    version: '2.1'
   });
 });
 
@@ -364,7 +371,7 @@ app.get('/api/teams/:id', async (req, res) => {
   }
 });
 
-// Detailed match: lineups, substitutes and statistics.
+// Detailed match: lineups, substitutes, goals and events.
 app.get('/api/match/:id', async (req, res) => {
   try {
     const id = Number(req.params.id);
@@ -375,10 +382,18 @@ app.get('/api/match/:id', async (req, res) => {
       });
     }
 
+    const unfoldHeaders = {
+      'X-Unfold-Lineups': 'true',
+      'X-Unfold-Bookings': 'true',
+      'X-Unfold-Subs': 'true',
+      'X-Unfold-Goals': 'true'
+    };
+
     const m = await cachedData(
-      `match-${id}`,
+      `match-${id}-detailed`,
       `/matches/${id}`,
-      30000
+      30000,
+      unfoldHeaders
     );
 
     function formatTeam(team) {
@@ -438,5 +453,5 @@ app.use((req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`HABENSCORE 2.0 running on port ${PORT}`);
+  console.log(`HABENSCORE 2.1 running on port ${PORT}`);
 });
