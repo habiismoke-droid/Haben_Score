@@ -23,5 +23,13 @@ function dateLabel(value){return new Intl.DateTimeFormat(undefined,{weekday:'sho
 async function loadMatches(){const box=$('#matches');box.innerHTML='<div class="state">Loading real fixtures…</div>';try{const d=await api('/api/matches');if(!d.matches.length){box.innerHTML='<div class="state">No fixtures were returned for the next 7 days. Try refreshing later.</div>';return}box.innerHTML=d.matches.map(m=>`<article class="card"><div class="matchtop"><span>${esc(m.competition)}</span><span class="time">${dateLabel(m.utcDate)}</span></div><div class="teams"><div class="club">${crest(m.homeCrest)}<span>${esc(m.home)}</span></div><span class="vs">VS</span><div class="club"><span>${esc(m.away)}</span>${crest(m.awayCrest)}</div></div><div class="result"><span>${esc(m.status.replaceAll('_',' '))}</span><span class="status">${m.homeScore==null?'Upcoming':`${m.homeScore} – ${m.awayScore??'—'}`}</span></div></article>`).join('');$('#matchUpdated').textContent=`${d.matches.length} fixtures · refreshed just now`}catch(e){box.innerHTML=`<div class="state">${esc(e.message)}<br><br>Check that your API token is set in the server's .env file.</div>`}}
 async function loadStandings(){const code=$('#leagueSelect').value;const box=$('#standings');box.innerHTML='<div class="state">Loading standings…</div>';$('#tableTitle').textContent=$('#leagueSelect').selectedOptions[0].text+' standings';try{const d=await api(`/api/standings/${code}`);if(!d.table.length){box.innerHTML='<div class="state">No standings available for this competition.</div>';return}box.innerHTML=`<table class="table"><thead><tr><th>#</th><th>Club</th><th>MP</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr></thead><tbody>${d.table.map(r=>`<tr><td>${r.position}</td><td><div class="teamcell">${crest(r.crest)}${esc(r.team)}</div></td><td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td><td>${r.goalsFor}</td><td>${r.goalsAgainst}</td><td>${r.goalDifference>0?'+':''}${r.goalDifference}</td><td><b>${r.points}</b></td></tr>`).join('')}</tbody></table>`}catch(e){box.innerHTML=`<div class="state">${esc(e.message)}</div>`}}
 async function check(){try{const h=await api('/api/health');$('#connection').textContent=h.configured?'● DATA API CONNECTED':'● API TOKEN NEEDED';$('#connection').style.color=h.configured?'var(--green)':'#ffd27a'}catch{$('#connection').textContent='● SERVER NOT READY'}}
-$('#leagueSelect').addEventListener('change',loadStandings);check();loadMatches();loadStandings();
-</script></body></html>
+$('#leagueSelect').addEventListener('change',loadStandings);
+
+check();
+loadMatches();
+loadStandings();
+
+setInterval(loadMatches, 30000);
+  </script>
+</body>
+</html>
