@@ -1,5 +1,4 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html><html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,20 +11,16 @@
   --green:#27e09a;--blue:#5798ff;--red:#ff657b;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);
-font-family:Arial,Helvetica,sans-serif}
-header{position:sticky;top:0;z-index:10;background:#0b1220;
-border-bottom:1px solid var(--line);padding:15px 5%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+header{position:sticky;top:0;z-index:10;background:#0b1220;border-bottom:1px solid var(--line);padding:15px 5%}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .logo{font-size:25px;font-weight:900;letter-spacing:1px}
 .logo span{color:var(--green)}
 .status{font-size:12px;color:var(--green)}
 nav{display:flex;gap:8px;overflow-x:auto;margin-top:15px}
 button,select,input{font:inherit}
-nav button,.btn{border:1px solid var(--line);background:var(--panel);
-color:var(--text);padding:10px 14px;border-radius:9px;cursor:pointer}
-nav button.active,.btn.primary{background:var(--green);color:#06130e;
-border-color:var(--green);font-weight:bold}
+nav button,.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:10px 14px;border-radius:9px;cursor:pointer}
+nav button.active,.btn.primary{background:var(--green);color:#06130e;border-color:var(--green);font-weight:bold}
 nav button:hover,.btn:hover{border-color:var(--green)}
 main{max-width:1250px;margin:auto;padding:22px 16px}
 .page{display:none}.page.active{display:block}
@@ -33,21 +28,17 @@ h1{font-size:27px;margin:8px 0}
 h2{font-size:20px;margin:20px 0 12px}
 .subtitle{color:var(--muted);font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}
-.card{background:var(--panel);border:1px solid var(--line);
-border-radius:13px;padding:16px;margin-bottom:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px;margin-bottom:12px}
 .card h3{margin:5px 0 9px}
 .card p{color:var(--muted);font-size:13px;line-height:1.5}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .controls{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}
-input,select{background:var(--panel2);color:var(--text);
-border:1px solid var(--line);padding:11px;border-radius:8px;min-width:150px}
+input,select{background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:11px;border-radius:8px;min-width:150px}
 input{flex:1}
-.badge{display:inline-block;background:#183b32;color:var(--green);
-padding:5px 9px;border-radius:20px;font-size:11px}
+.badge{display:inline-block;background:#183b32;color:var(--green);padding:5px 9px;border-radius:20px;font-size:11px}
 .muted{color:var(--muted)}
 .small{font-size:12px}
-.match{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;
-align-items:center;text-align:center}
+.match{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center}
 .team{font-weight:bold;font-size:14px}
 .score{font-size:20px;font-weight:bold}
 .matchmeta{font-size:11px;color:var(--muted);margin-top:8px}
@@ -57,24 +48,14 @@ th{color:var(--muted)}
 .tablewrap{overflow-x:auto}
 .country,.league,.teamcard{cursor:pointer;transition:.2s}
 .country:hover,.league:hover,.teamcard:hover{border-color:var(--green)}
-.country-flag{
-  width:36px;
-  height:26px;
-  object-fit:cover;
-  border-radius:4px;
-  margin-right:10px;
-  vertical-align:middle;
-}
+.country-flag{width:36px;height:26px;object-fit:cover;border-radius:4px;margin-right:10px;vertical-align:middle}
 .logoimg{width:42px;height:42px;object-fit:contain}
 .newslink{color:var(--text);text-decoration:none}
 .newslink:hover{color:var(--green)}
-footer{text-align:center;padding:25px;color:var(--muted);
-border-top:1px solid var(--line);font-size:12px;margin-top:30px}
+footer{text-align:center;padding:25px;color:var(--muted);border-top:1px solid var(--line);font-size:12px;margin-top:30px}
 .empty{padding:25px;text-align:center;color:var(--muted)}
-.modal{display:none;position:fixed;inset:0;background:#000b;
-z-index:30;overflow:auto;padding:20px}
-.modalbox{max-width:750px;margin:35px auto;background:var(--panel);
-border:1px solid var(--line);border-radius:15px;padding:20px}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:30;overflow:auto;padding:20px}
+.modalbox{max-width:750px;margin:35px auto;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px}
 .close{float:right;font-size:24px;cursor:pointer;color:var(--red)}
 .loader{color:var(--green);padding:15px}
 @media(max-width:600px){
@@ -87,9 +68,7 @@ border:1px solid var(--line);border-radius:15px;padding:20px}
 }
 </style>
 </head>
-<body>
-
-<header>
+<body><header>
  <div class="top">
   <div class="logo">HABEN<span>SCORE</span></div>
   <div class="status" id="apiStatus">● Connecting...</div>
@@ -102,9 +81,7 @@ border:1px solid var(--line);border-radius:15px;padding:20px}
   <button data-page="teams">Teams & Players</button>
   <button data-page="news">Football News</button>
  </nav>
-</header>
-
-<main>
+</header><main>
 <section id="home" class="page active">
  <h1>Worldwide Football</h1>
  <p class="subtitle">Your world of football, all in one place.</p>
@@ -130,9 +107,7 @@ border:1px solid var(--line);border-radius:15px;padding:20px}
  <div id="homeMatches" class="loader">Loading matches...</div>
  <h2>Latest Football News</h2>
  <div id="homeNews" class="loader">Loading news...</div>
-</section>
-
-<section id="matches" class="page">
+</section><section id="matches" class="page">
  <h1>Match Centre</h1>
  <p class="subtitle">Fixtures and results from available competitions.</p>
  <div class="controls">
@@ -141,16 +116,12 @@ border:1px solid var(--line);border-radius:15px;padding:20px}
   <button class="btn primary" onclick="loadMatches()">Refresh</button>
  </div>
  <div id="matchesList" class="loader">Loading matches...</div>
-</section>
-
-<section id="competitions" class="page">
+</section><section id="competitions" class="page">
  <h1>Competitions</h1>
  <p class="subtitle">Explore available football leagues and tournaments.</p>
  <div id="competitionList" class="loader">Loading competitions...</div>
  <div id="standingsArea"></div>
-</section>
-
-<section id="countries" class="page">
+</section><section id="countries" class="page">
  <h1>Countries</h1>
  <p class="subtitle">Find football leagues by country.</p>
  <input id="countrySearch" placeholder="Search countries..." oninput="filterCountries()">
@@ -158,9 +129,7 @@ border:1px solid var(--line);border-radius:15px;padding:20px}
   <div class="loader">Loading countries...</div>
  </div>
  <div id="countryLeagues"></div>
-</section>
-
-<section id="teams" class="page">
+</section><section id="teams" class="page">
  <h1>Teams & Players</h1>
  <p class="subtitle">Search for a football club to explore its profile and available squad.</p>
  <div class="controls">
@@ -169,56 +138,60 @@ border:1px solid var(--line);border-radius:15px;padding:20px}
  </div>
  <div id="teamResults"></div>
  <div id="teamProfile"></div>
-</section>
-
-<section id="news" class="page">
+</section><section id="news" class="page">
  <h1>Football News</h1>
  <p class="subtitle">Latest football headlines — BBC Sport.</p>
  <button class="btn primary" onclick="loadNews()">Refresh news</button>
  <div id="newsList" style="margin-top:15px">Loading news...</div>
 </section>
-</main>
-
-<div class="modal" id="matchModal">
+</main><div class="modal" id="matchModal">
  <div class="modalbox">
   <span class="close" onclick="closeModal()">×</span>
   <div id="matchDetails">Loading match information...</div>
  </div>
-</div>
-
-<footer>
+</div><footer>
  HABENSCORE 3.0 · Worldwide Football Platform<br>
  Football data provided by available third-party sources.
-</footer>
-
-<script>
+</footer><script>
 const API = "";
 let allCountries = [];
 let allMatches = [];
 let competitions = [];
 
 async function getJSON(url){
- const response = await fetch(API + url);
- if(!response.ok) throw new Error("Request failed: " + response.status);
- return response.json();
+ const controller = new AbortController();
+ const timeout = setTimeout(()=>controller.abort(),20000);
+
+ try{
+  const response = await fetch(API + url,{signal:controller.signal});
+  if(!response.ok) throw new Error("Request failed: "+response.status);
+  return await response.json();
+ }finally{
+  clearTimeout(timeout);
+ }
 }
+
 function showPage(id){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
  document.getElementById(id).classList.add("active");
+
  if(id==="countries" && !allCountries.length) loadCountries();
  if(id==="competitions" && !competitions.length) loadCompetitions();
  if(id==="matches" && !allMatches.length) loadMatches();
  if(id==="news") loadNews();
 }
+
 document.querySelectorAll("nav button").forEach(b=>{
  b.addEventListener("click",()=>showPage(b.dataset.page));
 });
+
 function esc(value){
  return String(value??"").replace(/[&<>"']/g,c=>({
  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
+
 function dateText(value){
  if(!value)return "Date unavailable";
  const d=new Date(value);
@@ -226,14 +199,21 @@ function dateText(value){
  timeZone:"Africa/Addis_Ababa",dateStyle:"medium",timeStyle:"short"
  })+" EAT";
 }
-function empty(text){return `<div class="empty">${esc(text)}</div>`}
+
+function empty(text){
+ return `<div class="empty">${esc(text)}</div>`;
+}
 
 async function checkHealth(){
+ const status=document.getElementById("apiStatus");
  try{
   const d=await getJSON("/api/health");
-  document.getElementById("apiStatus").textContent=d.ok?"● API Connected":"● API unavailable";
+  status.textContent=d.ok?"● API Connected":"● API unavailable";
+  status.style.color=d.ok?"var(--green)":"var(--red)";
  }catch(e){
-  document.getElementById("apiStatus").textContent="● Connection error";
+  status.textContent="● Connection error";
+  status.style.color="var(--red)";
+  console.error("Health check failed:",e);
  }
 }
 
@@ -242,56 +222,81 @@ async function loadCompetitions(){
  try{
   const d=await getJSON("/api/competitions");
   competitions=d.competitions||[];
+
   document.getElementById("matchCompetition").innerHTML=
    '<option value="">All competitions</option>'+
    competitions.map(c=>`<option value="${esc(c.code)}">${esc(c.name)}</option>`).join("");
+
   box.innerHTML=competitions.length?`<div class="grid">${
    competitions.map(c=>`<div class="card league" onclick="loadStandings('${esc(c.code)}','${esc(c.name)}')">
    <h3>${esc(c.name)}</h3><p>${esc(c.area?.name||"Football competition")}</p>
    <span class="badge">${esc(c.code||"Competition")}</span></div>`).join("")
   }</div>`:empty("No competitions available.");
- }catch(e){box.innerHTML=empty("Could not load competitions.");}
+ }catch(e){
+  box.innerHTML=empty("Could not load competitions.");
+  console.error("Competitions error:",e);
+ }
 }
+
 async function loadStandings(code,name){
  const area=document.getElementById("standingsArea");
  area.innerHTML=`<h2>${esc(name)} — Standings</h2><div class="loader">Loading table...</div>`;
+
  try{
   const d=await getJSON("/api/standings/"+encodeURIComponent(code));
   const table=d.standings?.[0]?.table||d.standings?.table||[];
+
   area.innerHTML=`<h2>${esc(name)} — Standings</h2>`+
    (table.length?`<div class="card tablewrap"><table>
    <thead><tr><th>#</th><th>Club</th><th>MP</th><th>W</th><th>D</th><th>L</th><th>Pts</th></tr></thead>
    <tbody>${table.map(t=>`<tr><td>${t.position}</td><td>${esc(t.team?.name)}</td>
    <td>${t.playedGames}</td><td>${t.won}</td><td>${t.draw}</td><td>${t.lost}</td><td><b>${t.points}</b></td></tr>`).join("")}</tbody>
    </table></div>`:empty("Standings are not available for this competition."));
- }catch(e){area.innerHTML=empty("Standings could not be loaded.");}
+ }catch(e){
+  area.innerHTML=empty("Standings could not be loaded.");
+  console.error("Standings error:",e);
+ }
 }
 
 async function loadMatches(){
  const box=document.getElementById("matchesList");
  box.innerHTML='<div class="loader">Loading matches...</div>';
+
  const code=document.getElementById("matchCompetition").value;
  const search=document.getElementById("matchSearch").value.toLowerCase().trim();
+
  try{
   const url="/api/matches"+(code?"?competition="+encodeURIComponent(code):"");
   const d=await getJSON(url);
   allMatches=d.matches||[];
+
   renderMatches(allMatches.filter(m=>{
    const home=m.homeTeam?.name||"";
    const away=m.awayTeam?.name||"";
    return (home+" "+away).toLowerCase().includes(search);
   }));
- }catch(e){box.innerHTML=empty("Matches could not be loaded.");}
+ }catch(e){
+  box.innerHTML=empty("Matches could not be loaded.");
+  console.error("Matches error:",e);
+ }
 }
+
 function renderMatches(list,target="matchesList"){
  const box=document.getElementById(target);
- if(!list.length){box.innerHTML=empty("No matches found.");return;}
+ if(!box)return;
+
+ if(!list.length){
+  box.innerHTML=empty("No matches found.");
+  return;
+ }
+
  box.innerHTML=list.map(m=>{
   const home=m.homeTeam?.name||"Home";
   const away=m.awayTeam?.name||"Away";
   const finished=["FINISHED","LIVE","IN_PLAY","PAUSED"].includes(m.status);
   const score=finished?
    `${m.score?.fullTime?.home??0} - ${m.score?.fullTime?.away??0}`:"VS";
+
   return `<div class="card" onclick="openMatch(${Number(m.id)})" style="cursor:pointer">
    <div class="row"><span class="badge">${esc(m.competition?.name||m.status||"Match")}</span>
    <span class="small muted">${dateText(m.utcDate)}</span></div>
@@ -303,7 +308,9 @@ function renderMatches(list,target="matchesList"){
   </div>`;
  }).join("");
 }
+
 document.getElementById("matchCompetition").addEventListener("change",loadMatches);
+
 document.getElementById("matchSearch").addEventListener("input",()=>{
  renderMatches(allMatches.filter(m=>
  ((m.homeTeam?.name||"")+" "+(m.awayTeam?.name||"")).toLowerCase()
@@ -316,12 +323,14 @@ async function openMatch(id){
  const box=document.getElementById("matchDetails");
  modal.style.display="block";
  box.innerHTML='<div class="loader">Loading match details...</div>';
+
  try{
   const d=await getJSON("/api/match/"+id);
   const m=d.match||d;
   const home=m.homeTeam?.name||"Home";
   const away=m.awayTeam?.name||"Away";
   const score=m.score?.fullTime;
+
   box.innerHTML=`<span class="badge">${esc(m.status||"Match")}</span>
   <h2>${esc(home)} ${score?.home??"-"} : ${score?.away??"-"} ${esc(away)}</h2>
   <p class="muted">${dateText(m.utcDate)}</p>
@@ -337,15 +346,24 @@ async function openMatch(id){
   ${detailSection("Bookings",m.bookings)}
   ${detailSection("Substitutions",m.substitutions)}
   <p class="small muted">Some match details depend on the data provider's coverage.</p>`;
- }catch(e){box.innerHTML=empty("Match details are unavailable.");}
+ }catch(e){
+  box.innerHTML=empty("Match details are unavailable.");
+  console.error("Match details error:",e);
+ }
 }
+
 function detailSection(title,data){
  if(!data||!data.length)return `<h3>${title}</h3><p class="muted small">Not available.</p>`;
+
  return `<h3>${title}</h3><ul>${data.map(x=>
  `<li>${esc(x.player?.name||x.name||x.scorer?.name||"Player")}
  ${x.minute?` — ${esc(x.minute)}'`:""}</li>`).join("")}</ul>`;
 }
-function closeModal(){document.getElementById("matchModal").style.display="none";}
+
+function closeModal(){
+ document.getElementById("matchModal").style.display="none";
+}
+
 document.getElementById("matchModal").addEventListener("click",e=>{
  if(e.target.id==="matchModal")closeModal();
 });
@@ -353,12 +371,17 @@ document.getElementById("matchModal").addEventListener("click",e=>{
 async function loadCountries(){
  const box=document.getElementById("countryList");
  box.innerHTML='<div class="loader">Loading countries...</div>';
+
  try{
   const d=await getJSON("/api/world/countries");
   allCountries=d.countries||[];
   filterCountries();
- }catch(e){box.innerHTML=empty("Countries could not be loaded.");}
+ }catch(e){
+  box.innerHTML=empty("Countries could not be loaded.");
+  console.error("Countries error:",e);
+ }
 }
+
 function filterCountries(){
  const q=(document.getElementById("countrySearch").value||"").toLowerCase();
 
@@ -371,34 +394,26 @@ function filterCountries(){
   const flag=c.flag||"";
 
   const flagHTML=flag.startsWith("http")
-   ? `<img class="country-flag"
-        src="${esc(flag)}"
-        alt="${esc(c.name)} flag"
-        onerror="this.style.display='none'">`
+   ? `<img class="country-flag" src="${esc(flag)}" alt="${esc(c.name)} flag" onerror="this.style.display='none'">`
    : `<span class="flag">${esc(flag||"🌍")}</span>`;
 
   return `
-   <div class="card country"
-        onclick="loadCountryLeagues('${esc(c.name)}')">
+   <div class="card country" onclick="loadCountryLeagues('${esc(c.name)}')">
     <h3>${flagHTML}${esc(c.name)}</h3>
     <span class="small muted">View leagues →</span>
    </div>`;
  }).join("")
  :empty("No countries found.");
 }
- const q=(document.getElementById("countrySearch").value||"").toLowerCase();
- const list=allCountries.filter(c=>c.name.toLowerCase().includes(q));
- document.getElementById("countryList").innerHTML=list.length?
- list.map(c=>`<div class="card country" onclick="loadCountryLeagues('${esc(c.name)}')">
- <h3>${esc(c.name)}</h3><span class="small muted">View leagues →</span></div>`).join("")
- :empty("No countries found.");
-}
+
 async function loadCountryLeagues(country){
  const box=document.getElementById("countryLeagues");
  box.innerHTML=`<h2>${esc(country)} Leagues</h2><div class="loader">Loading leagues...</div>`;
+
  try{
   const d=await getJSON("/api/world/leagues?country="+encodeURIComponent(country));
   const leagues=d.leagues||[];
+
   box.innerHTML=`<h2>${esc(country)} Leagues</h2>`+
   (leagues.length?`<div class="grid">${leagues.map(l=>`
    <div class="card league">
@@ -406,36 +421,53 @@ async function loadCountryLeagues(country){
    <h3>${esc(l.name)}</h3><p>${esc(l.alternate||"")}</p>
    <span class="badge">${esc(l.sport||"Soccer")}</span>
    </div>`).join("")}</div>`:empty("No leagues found for this country."));
- }catch(e){box.innerHTML=empty("Could not load leagues.");}
+ }catch(e){
+  box.innerHTML=empty("Could not load leagues.");
+  console.error("Leagues error:",e);
+ }
 }
 
 async function searchTeams(){
  const q=document.getElementById("teamSearch").value.trim();
  const box=document.getElementById("teamResults");
- if(!q){box.innerHTML=empty("Enter a team name first.");return;}
+
+ if(!q){
+  box.innerHTML=empty("Enter a team name first.");
+  return;
+ }
+
  box.innerHTML='<div class="loader">Searching teams...</div>';
  document.getElementById("teamProfile").innerHTML="";
+
  try{
   const d=await getJSON("/api/world/teams?name="+encodeURIComponent(q));
   const teams=d.teams||[];
+
   box.innerHTML=teams.length?`<div class="grid">${teams.map(t=>`
    <div class="card teamcard" onclick="loadTeam('${esc(t.id)}')">
    ${t.badge?`<img class="logoimg" src="${esc(t.badge)}" alt="">`:""}
    <h3>${esc(t.name)}</h3><p>${esc(t.country||"")}</p>
    <p>${esc(t.league||"")}</p><span class="badge">View team →</span>
    </div>`).join("")}</div>`:empty("No teams found.");
- }catch(e){box.innerHTML=empty("Team search failed.");}
+ }catch(e){
+  box.innerHTML=empty("Team search failed.");
+  console.error("Team search error:",e);
+ }
 }
+
 async function loadTeam(id){
  const box=document.getElementById("teamProfile");
  box.innerHTML='<div class="loader">Loading team profile...</div>';
+
  try{
   const [profile,squad]=await Promise.all([
-   getJSON("/api/world/team/"+id),
-   getJSON("/api/world/team/"+id+"/players").catch(()=>({players:[]}))
+   getJSON("/api/world/team/"+encodeURIComponent(id)),
+   getJSON("/api/world/team/"+encodeURIComponent(id)+"/players").catch(()=>({players:[]}))
   ]);
+
   const t=profile.team||profile.teams?.[0]||profile;
   const players=squad.players||[];
+
   box.innerHTML=`<div class="card">
   <div class="row">
   ${t.strBadge?`<img class="logoimg" src="${esc(t.strBadge)}" alt="">`:""}
@@ -451,15 +483,22 @@ async function loadTeam(id){
    <p>${esc(p.strPosition||p.position||"Position unavailable")}</p>
    <p class="muted">${esc(p.strNationality||p.nationality||"")}</p></div>`).join("")}</div>`
    :empty("Squad information is not available for this team.")}`;
- }catch(e){box.innerHTML=empty("Team profile could not be loaded.");}
+ }catch(e){
+  box.innerHTML=empty("Team profile could not be loaded.");
+  console.error("Team profile error:",e);
+ }
 }
 
 async function loadNews(target="newsList",limit=20){
  const box=document.getElementById(target);
+ if(!box)return;
+
  box.innerHTML='<div class="loader">Loading football news...</div>';
+
  try{
   const d=await getJSON("/api/news");
   const news=(d.news||[]).slice(0,limit);
+
   box.innerHTML=news.length?news.map(n=>`
    <article class="card">
    <a class="newslink" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">
@@ -470,17 +509,39 @@ async function loadNews(target="newsList",limit=20){
    <a class="small" style="color:var(--green)" href="${esc(n.link)}"
    target="_blank" rel="noopener noreferrer">Read full story →</a>
    </article>`).join(""):empty("No news available.");
- }catch(e){box.innerHTML=empty("News could not be loaded.");}
+ }catch(e){
+  box.innerHTML=empty("News could not be loaded.");
+  console.error("News error:",e);
+ }
 }
+
+// Show JavaScript errors in the status area to make troubleshooting easier.
+window.addEventListener("error",function(event){
+ const status=document.getElementById("apiStatus");
+ if(status){
+  status.textContent="● JavaScript error";
+  status.style.color="var(--red)";
+ }
+ console.error("JavaScript error:",event.message,event.filename,event.lineno);
+});
+
+window.addEventListener("unhandledrejection",function(event){
+ console.error("Unhandled request error:",event.reason);
+});
 
 async function start(){
  await checkHealth();
- await Promise.all([loadCompetitions(),loadMatches()]);
+
+ await Promise.all([
+  loadCompetitions(),
+  loadMatches()
+ ]);
+
  renderMatches(allMatches.slice(0,5),"homeMatches");
  loadNews("homeNews",4);
 }
+
 start();
 setInterval(loadMatches,60000);
-</script>
-</body>
+</script></body>
 </html>
